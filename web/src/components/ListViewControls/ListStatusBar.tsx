@@ -16,9 +16,9 @@ const getSortByLabel = (sortBy: SortBy, t: ReturnType<typeof useTranslate>): str
   switch (sortBy) {
     case "display_time":
       return t("memo.display-time");
-    case "created_time":
+    case "create_time":
       return t("common.created-at");
-    case "updated_time":
+    case "update_time":
       return t("common.last-updated-at");
     default:
       return sortBy;

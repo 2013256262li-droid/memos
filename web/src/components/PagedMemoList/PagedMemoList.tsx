@@ -172,7 +172,7 @@ const PagedMemoList = (props: Props) => {
             {!isFetchingNextPage && (
               <>
                 {!hasNextPage && sortedMemoList.length === 0 ? (
-                  <ListEmptyState showCreateButton={showMemoEditor} />
+                  <ListEmptyState showCreateHint={showMemoEditor} />
                 ) : sortedMemoList.length > 0 ? (
                   <div className="w-full opacity-70 flex flex-row justify-center items-center my-4">
                     <BackToTop />
