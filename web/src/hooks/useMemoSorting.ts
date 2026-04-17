@@ -18,10 +18,10 @@ export interface UseMemoSortingResult {
 
 const getSortField = (sortBy: SortBy): string => {
   switch (sortBy) {
-    case "created_time":
-      return "created_ts";
-    case "updated_time":
-      return "updated_ts";
+    case "create_time":
+      return "create_time";
+    case "update_time":
+      return "update_time";
     case "display_time":
     default:
       return "display_time";
@@ -30,9 +30,9 @@ const getSortField = (sortBy: SortBy): string => {
 
 const getMemoTime = (memo: Memo, sortBy: SortBy): Date | undefined => {
   switch (sortBy) {
-    case "created_time":
+    case "create_time":
       return memo.createTime ? timestampDate(memo.createTime) : undefined;
-    case "updated_time":
+    case "update_time":
       return memo.updateTime ? timestampDate(memo.updateTime) : undefined;
     case "display_time":
     default:

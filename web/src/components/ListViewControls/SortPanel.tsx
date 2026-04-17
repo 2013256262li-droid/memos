@@ -18,8 +18,8 @@ interface SortOption {
 
 const SORT_OPTIONS: SortOption[] = [
   { sortBy: "display_time", labelKey: "memo.display-time" },
-  { sortBy: "created_time", labelKey: "common.created-at" },
-  { sortBy: "updated_time", labelKey: "common.last-updated-at" },
+  { sortBy: "create_time", labelKey: "common.created-at" },
+  { sortBy: "update_time", labelKey: "common.last-updated-at" },
 ];
 
 interface SortPanelProps {

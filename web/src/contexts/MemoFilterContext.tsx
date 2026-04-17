@@ -17,7 +17,7 @@ export interface MemoFilter {
   value: string;
 }
 
-export type SortBy = "display_time" | "created_time" | "updated_time";
+export type SortBy = "display_time" | "create_time" | "update_time";
 export type SortOrder = "asc" | "desc";
 
 export interface SortState {
