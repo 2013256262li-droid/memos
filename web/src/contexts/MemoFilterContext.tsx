@@ -17,6 +17,20 @@ export interface MemoFilter {
   value: string;
 }
 
+export type SortBy = "display_time" | "created_time" | "updated_time";
+export type SortOrder = "asc" | "desc";
+
+export interface SortState {
+  sortBy: SortBy;
+  sortOrder: SortOrder;
+}
+
+const SORT_STORAGE_KEY = "memos-sort-setting";
+const DEFAULT_SORT_STATE: SortState = {
+  sortBy: "display_time",
+  sortOrder: "desc",
+};
+
 export const getMemoFilterKey = (filter: MemoFilter): string => `${filter.factor}:${filter.value}`;
 
 export const parseFilterQuery = (query: string | null): MemoFilter[] => {
@@ -38,6 +52,37 @@ export const stringifyFilters = (filters: MemoFilter[]): string => {
   return filters.map((filter) => `${filter.factor}:${encodeURIComponent(filter.value)}`).join(",");
 };
 
+const isValidSortBy = (value: unknown): value is SortBy => {
+  return value === "display_time" || value === "created_time" || value === "updated_time";
+};
+
+const isValidSortOrder = (value: unknown): value is SortOrder => {
+  return value === "asc" || value === "desc";
+};
+
+const getStoredSortState = (): SortState => {
+  try {
+    const stored = localStorage.getItem(SORT_STORAGE_KEY);
+    if (stored) {
+      const data = JSON.parse(stored);
+      const sortBy = isValidSortBy(data.sortBy) ? data.sortBy : DEFAULT_SORT_STATE.sortBy;
+      const sortOrder = isValidSortOrder(data.sortOrder) ? data.sortOrder : DEFAULT_SORT_STATE.sortOrder;
+      return { sortBy, sortOrder };
+    }
+  } catch {
+    // Ignore parse errors
+  }
+  return { ...DEFAULT_SORT_STATE };
+};
+
+const persistSortState = (state: SortState) => {
+  try {
+    localStorage.setItem(SORT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors
+  }
+};
+
 interface MemoFilterContextValue {
   filters: MemoFilter[];
   shortcut: string | undefined;
@@ -50,6 +95,11 @@ interface MemoFilterContextValue {
   clearAllFilters: () => void;
   setShortcut: (shortcut?: string) => void;
   hasFilter: (filter: MemoFilter) => boolean;
+  sortState: SortState;
+  setSortBy: (sortBy: SortBy) => void;
+  setSortOrder: (sortOrder: SortOrder) => void;
+  toggleSortOrder: () => void;
+  resetSort: () => void;
 }
 
 const MemoFilterContext = createContext<MemoFilterContextValue | null>(null);
@@ -59,13 +109,12 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
   const lastSyncedUrlRef = useRef("");
   const lastSyncedStoreRef = useRef("");
 
-  // Initialize from URL
   const [filters, setFiltersState] = useState<MemoFilter[]>(() => {
     return parseFilterQuery(searchParams.get("filter"));
   });
   const [shortcut, setShortcutState] = useState<string | undefined>(undefined);
+  const [sortState, setSortState] = useState<SortState>(getStoredSortState);
 
-  // Sync URL to state when URL changes externally
   useEffect(() => {
     const filterParam = searchParams.get("filter") || "";
     if (filterParam !== lastSyncedUrlRef.current) {
@@ -76,7 +125,6 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
     }
   }, [searchParams]);
 
-  // Sync state to URL when state changes
   useEffect(() => {
     const storeString = stringifyFilters(filters);
     if (storeString !== lastSyncedStoreRef.current && storeString !== lastSyncedUrlRef.current) {
@@ -117,13 +165,41 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
 
   const setShortcut = useCallback((newShortcut?: string) => {
     setShortcutState(newShortcut);
-    // Clear content search filter when selecting a shortcut (issue #5462)
     if (newShortcut !== undefined) {
       setFiltersState((prev) => prev.filter((f) => f.factor !== "contentSearch"));
     }
   }, []);
 
   const hasFilter = useCallback((filter: MemoFilter) => filters.some((f) => getMemoFilterKey(f) === getMemoFilterKey(filter)), [filters]);
+
+  const setSortBy = useCallback((newSortBy: SortBy) => {
+    setSortState((prev) => {
+      const newState = { ...prev, sortBy: newSortBy };
+      persistSortState(newState);
+      return newState;
+    });
+  }, []);
+
+  const setSortOrder = useCallback((newSortOrder: SortOrder) => {
+    setSortState((prev) => {
+      const newState = { ...prev, sortOrder: newSortOrder };
+      persistSortState(newState);
+      return newState;
+    });
+  }, []);
+
+  const toggleSortOrder = useCallback(() => {
+    setSortState((prev) => {
+      const newState = { ...prev, sortOrder: prev.sortOrder === "asc" ? "desc" : "asc" };
+      persistSortState(newState);
+      return newState;
+    });
+  }, []);
+
+  const resetSort = useCallback(() => {
+    setSortState(DEFAULT_SORT_STATE);
+    persistSortState(DEFAULT_SORT_STATE);
+  }, []);
 
   const hasActiveFilters = filters.length > 0 || shortcut !== undefined;
 
@@ -141,6 +217,11 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
         clearAllFilters,
         setShortcut,
         hasFilter,
+        sortState,
+        setSortBy,
+        setSortOrder,
+        toggleSortOrder,
+        resetSort,
       }}
     >
       {children}
@@ -156,5 +237,4 @@ export function useMemoFilterContext() {
   return context;
 }
 
-// Alias for backwards compatibility during migration
 export const useMemoFilter = useMemoFilterContext;

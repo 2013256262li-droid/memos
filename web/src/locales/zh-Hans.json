@@ -201,7 +201,8 @@
       "has-code": "有代码",
       "has-link": "有链接",
       "has-task-list": "有待办",
-      "label": "过滤器"
+      "label": "过滤器",
+      "no-results": "当前筛选条件下没有匹配的备忘录。"
     },
     "links": "链接",
     "load-more": "加载更多",
