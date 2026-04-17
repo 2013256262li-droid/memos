@@ -239,7 +239,8 @@
       "has-code": "hasCode",
       "has-link": "hasLink",
       "has-task-list": "hasTaskList",
-      "label": "Filters"
+      "label": "Filters",
+      "no-results": "No memos match your current filters."
     },
     "links": "Links",
     "load-more": "Load more",
