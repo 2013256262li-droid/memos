@@ -190,7 +190,8 @@ export function MemoFilterProvider({ children }: { children: ReactNode }) {
 
   const toggleSortOrder = useCallback(() => {
     setSortState((prev) => {
-      const newState = { ...prev, sortOrder: prev.sortOrder === "asc" ? "desc" : "asc" };
+      const newSortOrder: SortOrder = prev.sortOrder === "asc" ? "desc" : "asc";
+      const newState = { ...prev, sortOrder: newSortOrder };
       persistSortState(newState);
       return newState;
     });

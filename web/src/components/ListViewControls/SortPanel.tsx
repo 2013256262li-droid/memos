@@ -9,11 +9,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useTranslate } from "@/utils/i18n";
+import { Translations, useTranslate } from "@/utils/i18n";
 
 interface SortOption {
   sortBy: SortBy;
-  labelKey: string;
+  labelKey: Translations;
 }
 
 const SORT_OPTIONS: SortOption[] = [
