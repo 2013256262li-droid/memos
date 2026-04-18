@@ -106,15 +106,24 @@ export function InstanceProvider({ children }: { children: ReactNode }) {
     try {
       const profile = await instanceServiceClient.getInstanceProfile({});
 
-      const [generalSetting, memoRelatedSettingResponse, tagsSettingResponse] = await Promise.all([
+      const settingResults = await Promise.allSettled([
         instanceServiceClient.getInstanceSetting({ name: buildInstanceSettingName(InstanceSetting_Key.GENERAL) }),
         instanceServiceClient.getInstanceSetting({ name: buildInstanceSettingName(InstanceSetting_Key.MEMO_RELATED) }),
         instanceServiceClient.getInstanceSetting({ name: buildInstanceSettingName(InstanceSetting_Key.TAGS) }),
       ]);
 
+      const settings: InstanceSetting[] = [];
+      settingResults.forEach((result) => {
+        if (result.status === "fulfilled") {
+          settings.push(result.value);
+        } else {
+          console.warn("Failed to fetch setting:", result.reason);
+        }
+      });
+
       setState({
         profile,
-        settings: [generalSetting, memoRelatedSettingResponse, tagsSettingResponse],
+        settings,
         isInitialized: true,
         isLoading: false,
         profileLoaded: true,
